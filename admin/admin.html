@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAFIGA SUPER ADMIN</title>
+<style>
+body {
+    margin:0; font-family:Arial; background: linear-gradient(135deg,#0f172a,#1e3a8a); color:white; height:100vh; display:flex; justify-content:center; align-items:center;
+}
+
+/* Login Box */
+#loginBox {
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding:40px 50px; border-radius:15px; text-align:center; width:320px; box-shadow:0 10px 25px rgba(0,0,0,0.5);
+}
+#loginBox h2 {margin-bottom:30px; font-size:26px;}
+#loginBox input {width:100%; padding:12px; margin:10px 0; border-radius:8px; border:none; font-size:16px;}
+#loginBox button {width:100%; padding:12px; margin-top:15px; border:none; border-radius:8px; background:#2563eb; color:white; font-weight:bold; cursor:pointer; font-size:16px;}
+#loginBox button:hover {background:#1d4ed8;}
+
+/* Admin Panel */
+#adminPanel {
+    display:none;
+    width:95%; max-width:1200px;
+    margin:20px auto;
+    background:#0f172a; padding:20px;
+    border-radius:12px;
+    color:white;
+}
+
+/* Stats Boxes */
+.stats {display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px;}
+.stats .box {background:white; color:black; padding:20px; border-radius:10px; flex:1; min-width:150px; text-align:center;}
+.stats .box h3 {margin:0; font-size:24px;}
+
+/* Tables */
+table {width:100%; border-collapse:collapse; margin-top:10px; color:black;}
+th {background:#1e3a8a; color:white; padding:10px;}
+td {padding:10px; border-bottom:1px solid #ccc;}
+
+/* Buttons */
+button.adminBtn {padding:10px 15px; margin-top:5px; border:none; border-radius:6px; cursor:pointer;}
+button.addBtn {background:#2563eb; color:white;}
+button.addBtn:hover {background:#1d4ed8;}
+button.logoutBtn {background:red; color:white; float:right;}
+input, select {padding:6px; margin-top:4px; border-radius:6px;}
+#marksEditor input {width:80px; margin-right:10px; margin-bottom:5px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+    <h2>Admin Login</h2>
+    <input type="password" id="adminPass" placeholder="Admin Password">
+    <button onclick="loginAdmin()">Login</button>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminPanel">
+    <h1>Admin Super Dashboard</h1>
+    <button class="logoutBtn" onclick="logoutAdmin()">Logout</button>
+
+    <!-- Dashboard stats -->
+    <div id="dashboard">
+        <h2>System Statistics</h2>
+        <div class="stats">
+            <div class="box"><h3 id="totalStudents">0</h3><p>Total Students</p></div>
+            <div class="box"><h3 id="topStudent">-</h3><p>Top Student</p></div>
+            <div class="box"><h3 id="avgMarks">0</h3><p>Average Marks</p></div>
+        </div>
+    </div>
+
+    <!-- Student Management -->
+    <div id="students">
+        <h2>Student Management</h2>
+        <input type="text" id="searchStudent" placeholder="Search student">
+        <button class="adminBtn addBtn" onclick="addStudent()">Add Student</button>
+        <table>
+            <thead>
+                <tr><th>Code</th><th>Name</th><th>Division</th><th>Action</th></tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+    </div>
+
+    <!-- Marks Management -->
+    <div id="marks">
+        <h2>Edit Marks</h2>
+        <select id="studentSelect"></select>
+        <button class="adminBtn addBtn" onclick="loadMarks()">Load Marks</button>
+        <div id="marksEditor"></div>
+    </div>
+
+    <button class="adminBtn addBtn" onclick="downloadJSON()">Download Database</button>
+</div>
+
+<script>
+const adminPassword = "admin123"; // password ya admin
+let students = [];
+
+// LOGIN
+function loginAdmin(){
+    let pass = document.getElementById("adminPass").value.trim();
+    if(pass === adminPassword){
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        loadData(); // load students
+    } else {
+        alert("Password sio sahihi");
+    }
+}
+
+// LOGOUT
+function logoutAdmin(){
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("adminPass").value = "";
+}
+
+// LOAD STUDENTS (with fallback if no JSON)
+async function loadData(){
+    try{
+        // Change path if you have students.json
+        let response = await fetch("students.json"); // same folder
+        if(!response.ok) throw new Error("File not found");
+        students = await response.json();
+    }catch(err){
+        console.warn("students.json haipo, using empty array");
+        students = [];
+    }
+    showDashboard();
+    showStudents();
+    loadSelect();
+}
+
+// DASHBOARD STATS
+function totalMarks(m){ return Object.values(m).reduce((a,b)=>a+b,0); }
+function division(total){
+    if(total>=400) return "I";
+    if(total>=300) return "II";
+    if(total>=200) return "III";
+    if(total>=150) return "IV";
+    return "0";
+}
+function showDashboard(){
+    document.getElementById("totalStudents").innerText = students.length;
+    students.sort((a,b)=>totalMarks(b.marks)-totalMarks(a.marks));
+    document.getElementById("topStudent").innerText = students[0]?.name || "-";
+    let avg = students.reduce((a,b)=>a+totalMarks(b.marks),0)/ (students.length || 1);
+    document.getElementById("avgMarks").innerText = Math.round(avg);
+}
+
+// STUDENT TABLE
+function showStudents(){
+    let table = document.getElementById("studentTable");
+    table.innerHTML="";
+    students.forEach((s,i)=>{
+        let total = totalMarks(s.marks);
+        let row = `<tr>
+            <td>${s.code}</td>
+            <td>${s.name}</td>
+            <td>${division(total)}</td>
+            <td>
+                <button class="adminBtn" onclick="editStudent(${i})">Edit</button>
+                <button class="adminBtn" onclick="deleteStudent(${i})">Delete</button>
+            </td>
+        </tr>`;
+        table.innerHTML += row;
+    });
+}
+
+// ADD STUDENT
+function addStudent(){
+    let code=prompt("Student Code");
+    if(!code) return;
+    let name=prompt("Student Name");
+    if(!name) return;
+    let pass=prompt("Password");
+    if(!pass) return;
+    students.push({
+        code:code,
+        password:pass,
+        name:name,
+        marks:{Math:0,English:0,Science:0,Geography:0,History:0},
+        progress:[0,0,0,0]
+    });
+    showStudents();
+    loadSelect();
+    showDashboard();
+}
+
+// DELETE STUDENT
+function deleteStudent(i){
+    if(confirm("Delete student?")){
+        students.splice(i,1);
+        showStudents();
+        loadSelect();
+        showDashboard();
+    }
+}
+
+// MARKS MANAGEMENT
+function loadSelect(){
+    let select=document.getElementById("studentSelect");
+    select.innerHTML="";
+    students.forEach((s,i)=>{
+        let opt=document.createElement("option");
+        opt.value=i;
+        opt.text=s.name;
+        select.appendChild(opt);
+    });
+}
+function loadMarks(){
+    let i=document.getElementById("studentSelect").value;
+    let s=students[i];
+    if(!s) return;
+    let html="";
+    for(let sub in s.marks){
+        html+=`<label>${sub}</label>
+        <input type="number" value="${s.marks[sub]}" onchange="students[${i}].marks['${sub}']=parseInt(this.value)">`;
+    }
+    document.getElementById("marksEditor").innerHTML=html;
+}
+
+// DOWNLOAD JSON
+function downloadJSON(){
+    let dataStr="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(students,null,2));
+    let a=document.createElement("a");
+    a.href=dataStr;
+    a.download="students.json";
+    a.click();
+}
+</script>
+
+</body>
+</html>

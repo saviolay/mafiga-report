@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MAFIGA STUDENT DASHBOARD</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:linear-gradient(135deg,#0f172a,#1e3a8a);
+color:white;
+}
+
+/* HEADER */
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 30px;
+background:rgba(0,0,0,0.3);
+backdrop-filter:blur(10px);
+}
+
+.topbar h2{
+margin:0;
+font-size:22px;
+}
+
+.topbar button{
+margin-left:10px;
+}
+
+/* DASHBOARD GRID */
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:20px;
+padding:30px;
+}
+
+/* CARDS */
+
+.card{
+background:white;
+color:black;
+border-radius:12px;
+padding:20px;
+box-shadow:0 10px 20px rgba(0,0,0,0.3);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card h3{
+margin-top:0;
+color:#1e3a8a;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+background:#1e3a8a;
+color:white;
+padding:10px;
+}
+
+td{
+padding:10px;
+border-bottom:1px solid #ddd;
+}
+
+/* BUTTONS */
+
+button{
+background:#2563eb;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+/* COMMENT FORM */
+
+input,textarea{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+textarea{
+height:100px;
+}
+
+ul{
+padding-left:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="topbar">
+
+<h2 id="studentName">Student Dashboard</h2>
+
+<div>
+<button id="downloadBtn">Download Result</button>
+<button id="logoutBtn">Logout</button>
+</div>
+
+</header>
+
+<div class="dashboard">
+
+<!-- SUBJECT GRAPH -->
+
+<div class="card">
+
+<h3>📊 Matokeo ya Masomo</h3>
+
+<canvas id="subjectChart"></canvas>
+
+</div>
+
+
+<!-- PROGRESS GRAPH -->
+
+<div class="card">
+
+<h3>📈 Maendeleo ya Mwanafunzi</h3>
+
+<canvas id="progressChart"></canvas>
+
+</div>
+
+
+<!-- SUBJECT TABLE -->
+
+<div class="card">
+
+<h3>📋 Marks za Masomo</h3>
+
+<table id="marksTable">
+
+<thead>
+<tr>
+<th>Somo</th>
+<th>Marks</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+
+<!-- TOP 10 -->
+
+<div class="card">
+
+<h3>🏆 Top 10 Students</h3>
+
+<ul id="top10"></ul>
+
+</div>
+
+
+<!-- FAIL -->
+
+<div class="card">
+
+<h3>❌ Wanafunzi Wa Mwisho</h3>
+
+<ul id="topFail"></ul>
+
+</div>
+
+
+<!-- COMMENT -->
+
+<div class="card">
+
+<h3>💬 Comment kwa Mwalimu</h3>
+
+<form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+
+<input type="text" name="parentName" placeholder="Jina la Mzazi" required>
+
+<textarea name="comment" placeholder="Andika comment"></textarea>
+
+<button type="submit">Tuma Comment</button>
+
+</form>
+
+</div>
+
+</div>
+
+<script src="dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mafiga Digital Report</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<h1>MAFIGA DIGITAL REPORT</h1>
+<p>Smart School Result System</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Student / Parent Login</h2>
+<input type="text" id="studentCode" placeholder="Student Code" required>
+<input type="password" id="studentPass" placeholder="Password" required>
+<button onclick="loginStudent()">View Results</button>
+</div>
+
+<div class="card">
+<h2>Teacher Login</h2>
+<button onclick="location.href='admin/admin.html'">Admin Panel</button>
+</div>
+
+</div>
+
+<script>
+async function loginStudent(){
+    let code = document.getElementById("studentCode").value.trim();
+    let pass = document.getElementById("studentPass").value.trim();
+
+    if(code==="" || pass===""){
+        alert("Weka Student Code na Password");
+        return;
+    }
+
+    try{
+        let response = await fetch("admin/students.json");
+        let students = await response.json();
+
+        let student = students.find(s => s.code===code && s.password===pass);
+
+        if(student){
+            localStorage.setItem("studentData", JSON.stringify(student));
+            localStorage.setItem("allStudents", JSON.stringify(students));
+            window.location.href="dashboard.html";
+        }else{
+            alert("Student code au password sio sahihi");
+        }
+
+    }catch(err){
+        alert("Error loading database. Hakikisha students.json ipo folder sahihi");
+    }
+}
+</script>
+
+</body>
+</html>

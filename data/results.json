@@ -1,0 +1,25 @@
+{
+ "ST001":{
+  "Math":78,
+  "Biology":65,
+  "Chemistry":80,
+  "Physics":74,
+  "Geography":60
+ },
+
+ "ST002":{
+  "Math":55,
+  "Biology":70,
+  "Chemistry":68,
+  "Physics":61,
+  "Geography":72
+ },
+
+ "ST003":{
+  "Math":60,
+  "Biology":50,
+  "Chemistry":55,
+  "Physics":58,
+  "Geography":62
+ }
+}

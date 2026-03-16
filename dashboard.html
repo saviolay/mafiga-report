@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAFIGA STUDENT DASHBOARD</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:Arial, Helvetica, sans-serif;margin:0;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:rgba(0,0,0,0.3);backdrop-filter:blur(10px);}
+.topbar h2{margin:0;font-size:22px;}
+.topbar button{margin-left:10px;padding:10px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;}
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;padding:30px;}
+.card{background:white;color:black;border-radius:12px;padding:20px;box-shadow:0 10px 20px rgba(0,0,0,0.3);}
+.card h3{margin-top:0;color:#1e3a8a;}
+table{width:100%;border-collapse:collapse;}
+th{background:#1e3a8a;color:white;padding:10px;}
+td{padding:10px;border-bottom:1px solid #ddd;}
+input,textarea{width:100%;padding:10px;margin-top:10px;border-radius:6px;border:1px solid #ccc;}
+textarea{height:100px;}
+ul{padding-left:20px;}
+button.downloadBtn{background:#2563eb;color:white;}
+button.downloadBtn:hover{background:#1d4ed8;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+<h2 id="studentName">Student Dashboard</h2>
+<div>
+<button id="downloadBtn" class="downloadBtn">Download Result</button>
+<button id="logoutBtn" class="downloadBtn" style="background:red;">Logout</button>
+</div>
+</header>
+
+<div class="dashboard">
+
+<!-- SUBJECT GRAPH -->
+<div class="card">
+<h3>📊 Matokeo ya Masomo</h3>
+<canvas id="subjectChart"></canvas>
+</div>
+
+<!-- PROGRESS GRAPH -->
+<div class="card">
+<h3>📈 Maendeleo ya Mwanafunzi</h3>
+<canvas id="progressChart"></canvas>
+</div>
+
+<!-- SUBJECT TABLE -->
+<div class="card">
+<h3>📋 Marks za Masomo</h3>
+<table id="marksTable">
+<thead>
+<tr><th>Somo</th><th>Marks</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<!-- TOP 10 -->
+<div class="card">
+<h3>🏆 Top 10 Students</h3>
+<ul id="top10"></ul>
+</div>
+
+<!-- FAIL -->
+<div class="card">
+<h3>❌ Wanafunzi Wa Mwisho</h3>
+<ul id="topFail"></ul>
+</div>
+
+<!-- COMMENT -->
+<div class="card">
+<h3>💬 Comment kwa Mwalimu</h3>
+
+<form action="https://formspree.io/f/mlgpprny" method="POST">
+
+<input type="text" name="Parent Name" placeholder="Jina la Mzazi" required>
+
+<input type="email" name="Parent Email" placeholder="Email ya Mzazi" required>
+
+<textarea name="Message" placeholder="Andika comment" required></textarea>
+
+<input type="hidden" name="_subject" value="New Comment From Parent">
+
+<button type="submit">Tuma Comment</button>
+
+</form>
+
+</div>
+
+</div>
+
+<script>
+let student = JSON.parse(localStorage.getItem("studentData"));
+let allStudents = JSON.parse(localStorage.getItem("allStudents")) || [];
+
+if(!student){
+    alert("Login kwanza");
+    window.location.href="index.html";
+}
+
+document.getElementById("studentName").innerText = student.name;
+
+// Fill marks table
+let marksTable = document.getElementById("marksTable").querySelector("tbody");
+marksTable.innerHTML="";
+for(let sub in student.marks){
+    let row = `<tr><td>${sub}</td><td>${student.marks[sub]}</td></tr>`;
+    marksTable.innerHTML += row;
+}
+
+// Subject Chart
+const subjectChart = new Chart(document.getElementById("subjectChart"), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(student.marks),
+        datasets:[{label:'Marks', data:Object.values(student.marks), backgroundColor:'#2563eb'}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}}}
+});
+
+// Progress Chart
+const progressChart = new Chart(document.getElementById("progressChart"), {
+    type:'line',
+    data:{
+        labels:['Exam1','Exam2','Exam3','Exam4'],
+        datasets:[{label:'Progress', data:student.progress, borderColor:'#1e3a8a', backgroundColor:'rgba(30,58,138,0.2)'}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}}}
+});
+
+// Top 10 and Fail
+allStudents.sort((a,b)=>Object.values(b.marks).reduce((x,y)=>x+y,0)-Object.values(a.marks).reduce((x,y)=>x+y,0));
+let top10List = document.getElementById("top10");
+top10List.innerHTML="";
+allStudents.slice(0,10).forEach(s=>{
+    let li = document.createElement("li");
+    li.innerText = `${s.name} (${Object.values(s.marks).reduce((a,b)=>a+b,0)})`;
+    top10List.appendChild(li);
+});
+let topFailList = document.getElementById("topFail");
+topFailList.innerHTML="";
+allStudents.filter(s=>Object.values(s.marks).reduce((a,b)=>a+b,0)<150).forEach(s=>{
+    let li = document.createElement("li");
+    li.innerText = `${s.name} (${Object.values(s.marks).reduce((a,b)=>a+b,0)})`;
+    topFailList.appendChild(li);
+});
+
+// Logout button
+document.getElementById("logoutBtn").onclick = function(){
+    localStorage.removeItem("studentData");
+    window.location.href="index.html";
+};
+
+// Download result
+document.getElementById("downloadBtn").onclick = function(){
+    let dataStr="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(student,null,2));
+    let a=document.createElement("a");
+    a.href=dataStr;
+    a.download=`${student.name}_result.json`;
+    a.click();
+};
+</script>
+
+</body>
+</html>

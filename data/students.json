@@ -1,0 +1,17 @@
+[
+{
+"code":"ST001",
+"password":"1234",
+"name":"John Michael",
+
+"marks":{
+"Math":80,
+"English":75,
+"Science":90,
+"Geography":60,
+"History":70
+},
+
+"progress":[50,60,70,80]
+}
+]

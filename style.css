@@ -1,0 +1,44 @@
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background: linear-gradient(120deg,#0f2027,#203a43,#2c5364);
+  color:white;
+  text-align:center;
+}
+
+header{
+  padding:40px 20px;
+}
+
+.container{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin-top:30px;
+}
+
+.card{
+  background:rgba(255,255,255,0.1);
+  padding:30px;
+  border-radius:20px;
+  backdrop-filter: blur(10px);
+  width:280px;
+}
+
+input{
+  width:90%;
+  padding:10px;
+  margin:8px;
+  border:none;
+  border-radius:10px;
+}
+
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:#00c6ff;
+  color:white;
+  cursor:pointer;
+}
+
