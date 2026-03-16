@@ -2,7 +2,7 @@
     {
         "code": "ST001",
         "password": "1234",
-        "name": "John Michael",
+        "name": "AHIMIDIWE ELIUDI MGUBE",
         "marks": {"Math":80,"English":75,"Science":90,"Geography":60,"History":70},
         "progress": [50,60,70,80]
     },
@@ -16,14 +16,14 @@
     {
         "code": "ST003",
         "password": "3333",
-        "name": "SALHA",
+        "name": "SALHA ALLY MWALABA",
         "marks": {"Math":80,"English":95,"Science":95,"Geography":90,"History":90},
         "progress": [40,45,50,60]
     },
     {
         "code": "ST004",
         "password": "4444",
-        "name": "ABDUL",
+        "name": "ABDUL SHARIFU JUMA",
         "marks": {"Math":60,"English":65,"Science":55,"Geography":50,"History":40},
         "progress": [40,45,50,60]
     }
